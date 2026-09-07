@@ -1,4 +1,4 @@
-/* ============ DATA — Catálogo (RF03, RF04, RF05) ============ */
+/* ============ DATA — Catálogo ============ */
 const productos = [
   { nombre:"Rollitos de primavera", cat:"entradas", precio:14000, desc:"Crujientes rollos rellenos de vegetales salteados, con salsa agridulce." },
   { nombre:"Dumplings de cerdo al vapor", cat:"entradas", precio:18000, desc:"Seis unidades rellenas de cerdo y jengibre, con salsa de soya." },
@@ -39,17 +39,18 @@ function renderMenu(filter="todos", query=""){
 }
 renderMenu();
 
-/* Filtro por categoría — RF07 */
+/* Filtro por categoría */
 const tabs = document.querySelectorAll(".menu__tab");
 let currentFilter = "todos";
 tabs.forEach(tab => tab.addEventListener("click", () => {
-  tabs.forEach(t => t.classList.remove("active"));
+  tabs.forEach(t => { t.classList.remove("active"); t.setAttribute("aria-pressed", "false"); });
   tab.classList.add("active");
+  tab.setAttribute("aria-pressed", "true");
   currentFilter = tab.dataset.filter;
   renderMenu(currentFilter, document.getElementById("menuSearch").value);
 }));
 
-/* Búsqueda por nombre — RF06 */
+/* Búsqueda por nombre */
 document.getElementById("menuSearch").addEventListener("input", e => {
   renderMenu(currentFilter, e.target.value);
 });
@@ -58,13 +59,15 @@ document.getElementById("menuSearch").addEventListener("input", e => {
 const nav = document.getElementById("nav");
 const navToggle = document.getElementById("navToggle");
 navToggle.addEventListener("click", () => {
-  nav.classList.toggle("open");
+  const isOpen = nav.classList.toggle("open");
   navToggle.classList.toggle("open");
+  navToggle.setAttribute("aria-expanded", String(isOpen));
 });
 document.querySelectorAll(".nav__links a").forEach(link => {
   link.addEventListener("click", () => {
     nav.classList.remove("open");
     navToggle.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
   });
 });
 
@@ -89,62 +92,28 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-/* ============ VALIDACIÓN DE FORMULARIOS — RF13 ============ */
-function showError(field, show){
-  field.closest(".field").classList.toggle("invalid", show);
-}
-function validate(form, rules){
-  let valid = true;
-  rules.forEach(({ id, test }) => {
-    const field = document.getElementById(id);
-    const ok = test(field.value.trim());
-    showError(field, !ok);
-    if(!ok) valid = false;
-  });
-  return valid;
-}
+/* ============ ENVÍO DE FORMULARIOS (Validación HTML5 Nativa) ============ */
 
-const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phoneRe = /^[0-9+()\s-]{7,}$/;
-
-/* Formulario de reserva — RF10, RF11, RF12, RF13 */
+// Formulario de reserva
 const reservaForm = document.getElementById("reservaForm");
 reservaForm.addEventListener("submit", e => {
   e.preventDefault();
-  const todayStr = new Date().toISOString().split("T")[0];
-  const valid = validate(reservaForm, [
-    { id: "rNombre", test: v => v.length >= 3 },
-    { id: "rTelefono", test: v => phoneRe.test(v) },
-    { id: "rCorreo", test: v => emailRe.test(v) },
-    { id: "rFecha", test: v => v !== "" && v >= todayStr },
-    { id: "rHora", test: v => v !== "" },
-    { id: "rPersonas", test: v => v !== "" }
-  ]);
+  
+  // Si se dispara este evento, significa que la validación HTML5 nativa ya fue exitosa
   const success = document.getElementById("reservaSuccess");
-  if(valid){
-    success.classList.add("show");
-    reservaForm.reset();
-    setTimeout(() => success.classList.remove("show"), 6000);
-  } else {
-    success.classList.remove("show");
-  }
+  success.classList.add("show");
+  reservaForm.reset();
+  setTimeout(() => success.classList.remove("show"), 6000);
 });
 
-/* Formulario de contacto — RF14, RF13 */
+// Formulario de contacto
 const contactoForm = document.getElementById("contactoForm");
 contactoForm.addEventListener("submit", e => {
   e.preventDefault();
-  const valid = validate(contactoForm, [
-    { id: "cNombre", test: v => v.length >= 3 },
-    { id: "cCorreo", test: v => emailRe.test(v) },
-    { id: "cMensaje", test: v => v.length >= 10 }
-  ]);
+  
+  // Si se dispara este evento, significa que la validación HTML5 nativa ya fue exitosa
   const success = document.getElementById("contactoSuccess");
-  if(valid){
-    success.classList.add("show");
-    contactoForm.reset();
-    setTimeout(() => success.classList.remove("show"), 6000);
-  } else {
-    success.classList.remove("show");
-  }
+  success.classList.add("show");
+  contactoForm.reset();
+  setTimeout(() => success.classList.remove("show"), 6000);
 });
